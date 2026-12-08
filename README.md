@@ -36,3 +36,4 @@ The engine is regex/lexical, not CodeQL: no real type resolution, no alias analy
 Free-tier Gemini content may be used by Google to improve products: do not scan private code.
 
 `npm test` runs the pipeline on all samples in demo mode.
+# taintflow
