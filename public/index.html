@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaintLens — LLM-guided taint analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="9" cy="9" r="4" fill="#C2255C"/><path d="M9 13v6c0 3 2 4 5 4h5" fill="none" stroke="#15202B" stroke-width="2.4" stroke-linecap="round"/><rect x="19" y="19" width="8" height="8" rx="1.5" fill="#15202B"/></svg>
+    <div><strong>TaintLens</strong><span>Finds where untrusted input reaches dangerous code, with a language model writing the rules</span></div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="rail">
+    <section>
+      <h2>Project</h2>
+      <div class="row">
+        <select id="sampleSel" aria-label="Sample project"></select>
+        <button id="loadSample" class="btn">Load</button>
+      </div>
+      <p id="sampleBlurb" class="muted small"></p>
+      <div class="row">
+        <button id="uploadBtn" class="btn ghost">Upload files</button>
+        <button id="newBtn" class="btn ghost">New file</button>
+        <input id="uploadInput" type="file" multiple hidden accept=".java,.py,.js,.mjs,.cjs,.ts">
+      </div>
+      <ul id="fileList" class="files"></ul>
+    </section>
+
+    <section>
+      <h2>Vulnerability classes</h2>
+      <div id="cweChips" class="chips"></div>
+    </section>
+
+    <section>
+      <h2>Language model</h2>
+      <div class="seg" role="radiogroup" aria-label="Model mode">
+        <label><input type="radio" name="mode" value="gemini" checked><span>Gemini (free tier)</span></label>
+        <label><input type="radio" name="mode" value="demo"><span>Demo, no key</span></label>
+      </div>
+      <div id="geminiBox">
+        <label class="field">API key
+          <input id="apiKey" type="password" placeholder="AIza…" autocomplete="off">
+        </label>
+        <p class="muted small">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It goes to your local server only, which forwards it to Google.</p>
+        <label class="field">Model
+          <div class="row"><select id="modelSel"></select><button id="refreshModels" class="btn ghost" title="List the models your key can use">Refresh</button></div>
+        </label>
+        <p id="modelMsg" class="muted small"></p>
+      </div>
+      <p id="demoBox" class="muted small" hidden>Demo mode uses a local rule table that imitates a model's answers, so the whole pipeline runs offline. Results are marked simulated.</p>
+      <label class="check"><input id="triage" type="checkbox" checked> Review each path with the model (removes false alarms)</label>
+    </section>
+
+    <button id="run" class="run">Run analysis</button>
+    <p class="muted small cache-line"><span id="cacheInfo"></span> <button id="clearCache" class="link">Clear cache</button></p>
+  </aside>
+
+  <main class="main">
+    <section class="panel source">
+      <div class="tabs" id="fileTabs" role="tablist"></div>
+      <div class="source-tools">
+        <span id="srcHint" class="muted small"></span>
+        <button id="toggleView" class="btn ghost small" hidden>Edit source</button>
+      </div>
+      <textarea id="editor" spellcheck="false" aria-label="Source code editor"></textarea>
+      <div id="viewer" class="viewer" hidden></div>
+    </section>
+
+    <section class="pipe" id="pipe" aria-live="polite">
+      <div class="stage" data-stage="extract"><b>1 · Extract</b><span class="state">waiting</span><small></small></div>
+      <div class="stage" data-stage="specs"><b>2 · Infer rules</b><span class="state">waiting</span><small></small></div>
+      <div class="stage" data-stage="taint"><b>3 · Trace data flow</b><span class="state">waiting</span><small></small></div>
+      <div class="stage" data-stage="triage"><b>4 · Review paths</b><span class="state">waiting</span><small></small></div>
+    </section>
+    <pre id="log" class="log" hidden></pre>
+    <div id="error" class="error" role="alert" hidden></div>
+
+    <section id="results" hidden>
+      <div id="ledger" class="ledger"></div>
+      <div class="tabs results-tabs" role="tablist">
+        <button class="tab on" data-tab="findings">Findings</button>
+        <button class="tab" data-tab="neutral">Neutralized flows</button>
+        <button class="tab" data-tab="specs">Inferred rules</button>
+        <span class="grow"></span>
+        <button id="dlJson" class="btn ghost small">JSON</button>
+        <button id="dlMd" class="btn ghost small">Report</button>
+      </div>
+      <div id="tab-findings" class="tabpane"></div>
+      <div id="tab-neutral" class="tabpane" hidden></div>
+      <div id="tab-specs" class="tabpane" hidden></div>
+    </section>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

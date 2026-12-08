@@ -1,0 +1,5 @@
+[
+  { "id": "java-shop", "name": "Java servlet shop", "lang": "Java", "blurb": "Six servlets and a service class. Path traversal, command injection, SQL injection, XSS and code injection, plus guarded and sanitized twins of each." },
+  { "id": "flask-app", "name": "Flask storefront", "lang": "Python", "blurb": "Route handlers with f-string SQL, shell strings, eval, template injection and a cross-file path helper." },
+  { "id": "express-app", "name": "Express API", "lang": "JavaScript", "blurb": "Handlers where req.query, req.params and req.body reach exec, fs, db.query, res.send and eval." }
+]
